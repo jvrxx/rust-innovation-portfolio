@@ -69,7 +69,12 @@ Workspace merekomendasikan:
 - `tamasfe.even-better-toml` — dukungan TOML dan Cargo manifest.
 - `serayuzgur.crates` — informasi dependency/version Cargo.
 - `vadimcn.vscode-lldb` — debugger CodeLLDB untuk target native yang didukung.
+- `ms-vscode-remote.remote-wsl` — membuka workspace ini di distro Ubuntu WSL,
+  sehingga terminal/editor memakai toolchain Rust Linux yang sama.
 
 `rust-analyzer.linkedProjects` sudah menunjuk semua Cargo manifest demo.
 Ekstensi rekomendasi dapat diinstal dari panel Extensions dengan memilih
 "Install Workspace Recommended Extensions".
+
+Tutorial untuk mencoba tiap demo tersedia di
+[DEMO_TUTORIAL.md](DEMO_TUTORIAL.md).

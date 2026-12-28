@@ -18,6 +18,9 @@ Dokumen `jobdesk-*.md` menggambarkan visi/jobdesk, bukan bukti hasil benchmark
 atau operasi produksi. Lihat [spesifikasi dan batasan](docs/PROJECT_SPECIFICATION.md)
 untuk detail teknis per demo.
 
+Ikuti [tutorial demo langkah demi langkah](docs/DEMO_TUTORIAL.md) untuk
+menjalankan CLI, API, dashboard WASM, dan pemeriksaan firmware embedded.
+
 ## Mulai cepat
 
 Pasang Rust stable melalui rustup, lalu dari direktori repo jalankan demo yang
