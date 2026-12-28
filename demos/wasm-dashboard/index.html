@@ -1,14 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <title>Rust WASM Dashboard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wasm Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 2rem; background: #f7f7f9; }
+        .dashboard { background: #fff; border: 1px solid #ddd; padding: 1.5rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+        h1 { color: #333; font-size: 1.4rem; }
+        button { background: #4f46e5; color: #fff; border: 0; padding: .5rem 1rem; border-radius: 6px; cursor: pointer; font-size: 1rem; }
+        button:hover { background: #4338ca; }
+        #loading { color: #666; }
+    </style>
 </head>
 <body>
-    <div id="app"></div>
-    <script src="./pkg/wasm_dashboard.js"></script>
-    <script>
-        wasm_bindgen("./pkg/wasm_dashboard_bg.wasm");
+    <div id="app"><p id="loading">⏳ Memuat aplikasi WASM…</p></div>
+
+    <script type="module">
+        import init, { run_app } from './wasm_dashboard.js';
+
+        async function main() {
+            // PENTING: path wasm HARUS diberikan secara eksplisit.
+            // Di dalam <script type="module">, `document.currentScript` selalu null,
+            // jadi wasm-bindgen tidak bisa menebak lokasi file .wasm sendiri.
+            // Tanpa argumen ini -> WebAssembly.instantiate(undefined) -> layar putih.
+            await init({
+                module_or_path: new URL('./wasm_dashboard_bg.wasm', import.meta.url)
+            });
+            run_app();
+        }
+
+        main().catch((err) => {
+            console.error('WASM init gagal:', err);
+            document.getElementById('app').innerHTML =
+                '<div class="dashboard"><h1>❌ Gagal memuat WASM</h1><pre style="color:#b91c1c;white-space:pre-wrap">' +
+                String(err) + '</pre></div>';
+        });
     </script>
 </body>
 </html>

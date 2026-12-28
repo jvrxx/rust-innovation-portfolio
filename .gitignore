@@ -7,6 +7,13 @@ demos/cli-automation/plaintext.txt
 demos/cli-automation/secret.enc
 demos/cli-automation/decrypted.txt
 
+# Generated WebAssembly bindings and deployment output
+demos/wasm-dashboard/dist/
+demos/wasm-dashboard/wasm_dashboard.js
+demos/wasm-dashboard/wasm_dashboard.d.ts
+demos/wasm-dashboard/wasm_dashboard_bg.wasm
+demos/wasm-dashboard/wasm_dashboard_bg.wasm.d.ts
+
 # macOS / editor
 .DS_Store
 *.swp
@@ -14,5 +21,7 @@ demos/cli-automation/decrypted.txt
 ~*
 
 # IDE
-.vscode/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
 .idea/

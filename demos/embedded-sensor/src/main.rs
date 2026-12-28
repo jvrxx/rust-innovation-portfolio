@@ -49,13 +49,19 @@ impl SensorReading {
 struct LedPlaceholder;
 impl OutputPin for LedPlaceholder {
     type Error = ();
-    fn set_high(&mut self) -> Result<(), Self::Error> { Ok(()) }
-    fn set_low(&mut self) -> Result<(), Self::Error> { Ok(()) }
+    fn set_high(&mut self) -> Result<(), Self::Error> {
+        Ok(())
+    }
+    fn set_low(&mut self) -> Result<(), Self::Error> {
+        Ok(())
+    }
 }
 
 struct AdcPlaceholder;
 impl AdcChannel for AdcPlaceholder {
-    fn read(&mut self) -> u16 { 0 }
+    fn read(&mut self) -> u16 {
+        0
+    }
 }
 
 #[entry]
