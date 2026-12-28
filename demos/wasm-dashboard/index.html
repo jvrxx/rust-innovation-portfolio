@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Rust WASM Dashboard</title>
+</head>
+<body>
+    <div id="app"></div>
+    <script src="./pkg/wasm_dashboard.js"></script>
+    <script>
+        wasm_bindgen("./pkg/wasm_dashboard_bg.wasm");
+    </script>
+</body>
+</html>
