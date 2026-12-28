@@ -112,6 +112,17 @@ fn remove_saved_draft() -> Result<(), String> {
         .map_err(|error| format!("Gagal menghapus draft tersimpan: {error:?}"))
 }
 
+fn update_draft(
+    draft: &UseStateHandle<InvoiceDraft>,
+    dirty: &UseStateHandle<bool>,
+    update: impl FnOnce(&mut InvoiceDraft),
+) {
+    let mut next = (**draft).clone();
+    update(&mut next);
+    draft.set(next);
+    dirty.set(true);
+}
+
 fn input_field(
     label: &'static str,
     input_type: &'static str,
@@ -139,84 +150,78 @@ fn app() -> Html {
         Ok(None) => "Draft tersimpan otomatis di browser ini.".to_string(),
         Err(error) => error.clone(),
     };
-    let business = use_state(|| initial_draft.business.clone());
-    let customer = use_state(|| initial_draft.customer.clone());
-    let invoice_number = use_state(|| initial_draft.invoice_number.clone());
-    let invoice_date = use_state(|| initial_draft.invoice_date.clone());
-    let payment_note = use_state(|| initial_draft.payment_note.clone());
-    let tax_percent = use_state(|| initial_draft.tax_percent.clone());
-    let items = use_state(|| initial_draft.items.clone());
+    let draft = use_state(|| initial_draft.clone());
     let dirty = use_state(|| stored.is_ok());
     let storage_status = use_state(|| initial_status.clone());
     let confirm_clear = use_state(|| false);
 
     let on_business = {
-        let business = business.clone();
+        let draft = draft.clone();
         let dirty = dirty.clone();
         Callback::from(move |event: InputEvent| {
             let input: HtmlInputElement = event.target_unchecked_into();
-            business.set(input.value());
-            dirty.set(true);
+            let value = input.value();
+            update_draft(&draft, &dirty, move |draft| draft.business = value);
         })
     };
     let on_customer = {
-        let customer = customer.clone();
+        let draft = draft.clone();
         let dirty = dirty.clone();
         Callback::from(move |event: InputEvent| {
             let input: HtmlInputElement = event.target_unchecked_into();
-            customer.set(input.value());
-            dirty.set(true);
+            let value = input.value();
+            update_draft(&draft, &dirty, move |draft| draft.customer = value);
         })
     };
     let on_invoice_number = {
-        let invoice_number = invoice_number.clone();
+        let draft = draft.clone();
         let dirty = dirty.clone();
         Callback::from(move |event: InputEvent| {
             let input: HtmlInputElement = event.target_unchecked_into();
-            invoice_number.set(input.value());
-            dirty.set(true);
+            let value = input.value();
+            update_draft(&draft, &dirty, move |draft| draft.invoice_number = value);
         })
     };
     let on_invoice_date = {
-        let invoice_date = invoice_date.clone();
+        let draft = draft.clone();
         let dirty = dirty.clone();
         Callback::from(move |event: InputEvent| {
             let input: HtmlInputElement = event.target_unchecked_into();
-            invoice_date.set(input.value());
-            dirty.set(true);
+            let value = input.value();
+            update_draft(&draft, &dirty, move |draft| draft.invoice_date = value);
         })
     };
     let on_payment_note = {
-        let payment_note = payment_note.clone();
+        let draft = draft.clone();
         let dirty = dirty.clone();
         Callback::from(move |event: InputEvent| {
             let input: HtmlInputElement = event.target_unchecked_into();
-            payment_note.set(input.value());
-            dirty.set(true);
+            let value = input.value();
+            update_draft(&draft, &dirty, move |draft| draft.payment_note = value);
         })
     };
     let on_tax_percent = {
-        let tax_percent = tax_percent.clone();
+        let draft = draft.clone();
         let dirty = dirty.clone();
         Callback::from(move |event: InputEvent| {
             let input: HtmlInputElement = event.target_unchecked_into();
             let value = input.value().parse::<u64>().unwrap_or(0).min(100);
-            tax_percent.set(value.to_string());
-            dirty.set(true);
+            update_draft(&draft, &dirty, move |draft| {
+                draft.tax_percent = value.to_string()
+            });
         })
     };
     let on_add_item = {
-        let items = items.clone();
+        let draft = draft.clone();
         let dirty = dirty.clone();
         Callback::from(move |_| {
-            let mut next = (*items).clone();
-            next.push(LineItem {
-                description: String::new(),
-                quantity: 1,
-                unit_price_idr: 0,
+            update_draft(&draft, &dirty, |draft| {
+                draft.items.push(LineItem {
+                    description: String::new(),
+                    quantity: 1,
+                    unit_price_idr: 0,
+                });
             });
-            items.set(next);
-            dirty.set(true);
         })
     };
     let on_clear_draft = {
@@ -236,26 +241,13 @@ fn app() -> Html {
         })
     };
     let on_confirm_clear = {
-        let business = business.clone();
-        let customer = customer.clone();
-        let invoice_number = invoice_number.clone();
-        let invoice_date = invoice_date.clone();
-        let payment_note = payment_note.clone();
-        let tax_percent = tax_percent.clone();
-        let items = items.clone();
+        let draft = draft.clone();
         let dirty = dirty.clone();
         let storage_status = storage_status.clone();
         let confirm_clear = confirm_clear.clone();
         Callback::from(move |_| match remove_saved_draft() {
             Ok(()) => {
-                let defaults = InvoiceDraft::default();
-                business.set(defaults.business);
-                customer.set(defaults.customer);
-                invoice_number.set(defaults.invoice_number);
-                invoice_date.set(defaults.invoice_date);
-                payment_note.set(defaults.payment_note);
-                tax_percent.set(defaults.tax_percent);
-                items.set(defaults.items);
+                draft.set(InvoiceDraft::default());
                 dirty.set(false);
                 confirm_clear.set(false);
                 storage_status.set("Draft tersimpan di browser telah dihapus.".to_string());
@@ -269,15 +261,7 @@ fn app() -> Html {
         }
     });
 
-    let draft_to_save = InvoiceDraft {
-        business: (*business).clone(),
-        customer: (*customer).clone(),
-        invoice_number: (*invoice_number).clone(),
-        invoice_date: (*invoice_date).clone(),
-        payment_note: (*payment_note).clone(),
-        tax_percent: (*tax_percent).clone(),
-        items: (*items).clone(),
-    };
+    let draft_to_save = (*draft).clone();
     {
         let dirty = dirty.clone();
         let storage_status = storage_status.clone();
@@ -292,8 +276,8 @@ fn app() -> Html {
         });
     }
 
-    let parsed_tax = tax_percent.parse::<u64>().unwrap_or(0).min(100);
-    let totals = calculate_totals(&items, parsed_tax);
+    let parsed_tax = draft.tax_percent.parse::<u64>().unwrap_or(0).min(100);
+    let totals = calculate_totals(&draft.items, parsed_tax);
 
     html! {
         <div class="app-shell">
@@ -312,12 +296,12 @@ fn app() -> Html {
                 <div class="workspace">
                     <aside class="editor screen-only">
                         <h2>{ "Detail invoice" }</h2>
-                        { input_field("Nama usaha", "text", &business, "Contoh: Studio Anda", on_business) }
-                        { input_field("Nama pelanggan", "text", &customer, "Nama penerima invoice", on_customer) }
+                        { input_field("Nama usaha", "text", &draft.business, "Contoh: Studio Anda", on_business) }
+                        { input_field("Nama pelanggan", "text", &draft.customer, "Nama penerima invoice", on_customer) }
 
                         <div class="two-fields">
-                            { input_field("Nomor invoice", "text", &invoice_number, "INV-001", on_invoice_number) }
-                            { input_field("Tanggal", "date", &invoice_date, "", on_invoice_date) }
+                            { input_field("Nomor invoice", "text", &draft.invoice_number, "INV-001", on_invoice_number) }
+                            { input_field("Tanggal", "date", &draft.invoice_date, "", on_invoice_date) }
                         </div>
 
                         <div class="section-heading">
@@ -326,58 +310,55 @@ fn app() -> Html {
                         </div>
 
                         <div class="items-editor">
-                            { for items.iter().enumerate().map(|(index, item)| {
+                            { for draft.items.iter().enumerate().map(|(index, item)| {
                                 let on_description = {
-                                    let items = items.clone();
+                                    let draft = draft.clone();
                                     let dirty = dirty.clone();
                                     Callback::from(move |event: InputEvent| {
                                         let input: HtmlInputElement = event.target_unchecked_into();
-                                        let mut next = (*items).clone();
-                                        if let Some(item) = next.get_mut(index) {
-                                            item.description = input.value();
-                                        }
-                                        items.set(next);
-                                        dirty.set(true);
+                                        let value = input.value();
+                                        update_draft(&draft, &dirty, move |draft| {
+                                            if let Some(item) = draft.items.get_mut(index) {
+                                                item.description = value;
+                                            }
+                                        });
                                     })
                                 };
                                 let on_quantity = {
-                                    let items = items.clone();
+                                    let draft = draft.clone();
                                     let dirty = dirty.clone();
                                     Callback::from(move |event: InputEvent| {
                                         let input: HtmlInputElement = event.target_unchecked_into();
                                         let value = input.value().parse::<u64>().unwrap_or(1).max(1);
-                                        let mut next = (*items).clone();
-                                        if let Some(item) = next.get_mut(index) {
-                                            item.quantity = value;
-                                        }
-                                        items.set(next);
-                                        dirty.set(true);
+                                        update_draft(&draft, &dirty, move |draft| {
+                                            if let Some(item) = draft.items.get_mut(index) {
+                                                item.quantity = value;
+                                            }
+                                        });
                                     })
                                 };
                                 let on_unit_price = {
-                                    let items = items.clone();
+                                    let draft = draft.clone();
                                     let dirty = dirty.clone();
                                     Callback::from(move |event: InputEvent| {
                                         let input: HtmlInputElement = event.target_unchecked_into();
                                         let value = input.value().parse::<u64>().unwrap_or(0);
-                                        let mut next = (*items).clone();
-                                        if let Some(item) = next.get_mut(index) {
-                                            item.unit_price_idr = value;
-                                        }
-                                        items.set(next);
-                                        dirty.set(true);
+                                        update_draft(&draft, &dirty, move |draft| {
+                                            if let Some(item) = draft.items.get_mut(index) {
+                                                item.unit_price_idr = value;
+                                            }
+                                        });
                                     })
                                 };
                                 let on_remove = {
-                                    let items = items.clone();
+                                    let draft = draft.clone();
                                     let dirty = dirty.clone();
                                     Callback::from(move |_| {
-                                        let mut next = (*items).clone();
-                                        if index < next.len() {
-                                            next.remove(index);
-                                        }
-                                        items.set(next);
-                                        dirty.set(true);
+                                        update_draft(&draft, &dirty, |draft| {
+                                            if index < draft.items.len() {
+                                                draft.items.remove(index);
+                                            }
+                                        });
                                     })
                                 };
                                 html! {
@@ -402,9 +383,9 @@ fn app() -> Html {
                             }) }
                         </div>
 
-                        { input_field("Pajak (%) - opsional", "number", &tax_percent, "0", on_tax_percent) }
+                        { input_field("Pajak (%) - opsional", "number", &draft.tax_percent, "0", on_tax_percent) }
                         <p class="field-hint">{ "Masukkan tarif sesuai kesepakatan/kebutuhan Anda. Aplikasi ini tidak menentukan kewajiban pajak." }</p>
-                        { input_field("Catatan pembayaran", "text", &payment_note, "Instruksi pembayaran", on_payment_note) }
+                        { input_field("Catatan pembayaran", "text", &draft.payment_note, "Instruksi pembayaran", on_payment_note) }
 
                         <button class="primary-button" type="button" onclick={on_print}>{ "Cetak / Simpan PDF" }</button>
                         <p class="privacy-note" role="status" aria-live="polite">{ (*storage_status).clone() }</p>
@@ -427,22 +408,22 @@ fn app() -> Html {
                             <div class="invoice-heading">
                                 <div>
                                     <p class="eyebrow">{ "DARI" }</p>
-                                    <h2>{ (*business).clone() }</h2>
+                                    <h2>{ draft.business.clone() }</h2>
                                 </div>
                                 <div class="invoice-label">
                                     <p>{ "INVOICE" }</p>
-                                    <strong>{ (*invoice_number).clone() }</strong>
+                                    <strong>{ draft.invoice_number.clone() }</strong>
                                 </div>
                             </div>
 
                             <div class="recipient-grid">
                                 <div>
                                     <p class="eyebrow">{ "TAGIHAN KEPADA" }</p>
-                                    <strong>{ if customer.is_empty() { "Nama pelanggan" } else { &customer } }</strong>
+                                    <strong>{ if draft.customer.is_empty() { "Nama pelanggan" } else { &draft.customer } }</strong>
                                 </div>
                                 <div>
                                     <p class="eyebrow">{ "TANGGAL" }</p>
-                                    <strong>{ if invoice_date.is_empty() { "Belum diisi" } else { &invoice_date } }</strong>
+                                    <strong>{ if draft.invoice_date.is_empty() { "Belum diisi" } else { &draft.invoice_date } }</strong>
                                 </div>
                             </div>
 
@@ -456,7 +437,7 @@ fn app() -> Html {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    { for items.iter().map(|item| html! {
+                                    { for draft.items.iter().map(|item| html! {
                                         <tr>
                                             <td>{ if item.description.is_empty() { "Item" } else { &item.description } }</td>
                                             <td>{ item.quantity }</td>
@@ -475,7 +456,7 @@ fn app() -> Html {
 
                             <footer class="invoice-footer">
                                 <p class="eyebrow">{ "CATATAN" }</p>
-                                <p>{ if payment_note.is_empty() { "Terima kasih atas kepercayaan Anda." } else { &payment_note } }</p>
+                                <p>{ if draft.payment_note.is_empty() { "Terima kasih atas kepercayaan Anda." } else { &draft.payment_note } }</p>
                             </footer>
                         </article>
                     </section>

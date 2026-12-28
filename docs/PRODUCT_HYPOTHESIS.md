@@ -77,6 +77,25 @@ sebelum menentukan harga atau mengembangkan tier berbayar.
    privasi di perangkat bersama. Arsip banyak invoice/sync server tetap
    memerlukan bukti kebutuhan dan rencana perlindungan data.
 
+## Skrip uji pengguna (15 menit)
+
+- Rekrut freelancer/penyedia jasa yang pernah mengirim invoice baru-baru ini.
+  Minta mereka memakai data contoh; jangan meminta invoice asli atau identitas
+  klien.
+- Sebelum demo, tanyakan: “Ceritakan terakhir kali kamu membuat dan mengirim
+  invoice.” Gali frekuensi, alat yang dipakai, waktu, biaya, dan bagian yang
+  benar-benar merepotkan. Tanyakan perilaku masa lalu, bukan hanya “mau pakai
+  produk ini?”
+- Berikan tugas dengan data fiktif dan amati tanpa memberi petunjuk: isi detail,
+  ubah item, simpan PDF, reload halaman, lalu temukan draft kembali. Catat waktu,
+  kesalahan, dan kapan peserta meminta bantuan.
+- Setelah tugas, tanyakan apakah penyimpanan di browser terasa aman untuk
+  perangkat mereka, apa yang masih hilang dibanding alur saat ini, serta apa
+  yang pernah mereka bayar untuk menyelesaikan masalah tersebut.
+- Catat kode peserta, frekuensi invoice, alat/biaya saat ini, waktu tugas,
+  hambatan, dan bukti tindakan berbayar yang nyata. Jangan catat nama, email,
+  detail klien, atau isi invoice.
+
 ## Risiko dan batasan MVP
 
 - Prototype hanya menyimpan satu draft di localStorage browser; data dapat
