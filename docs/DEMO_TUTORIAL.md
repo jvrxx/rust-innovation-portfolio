@@ -106,6 +106,10 @@ node smoke_test.mjs
 python3 -m http.server 8000
 ```
 
+Jika Node.js hanya terpasang di Windows (seperti setup WSL laptop ini), jalankan
+smoke test dengan `node.exe smoke_test.mjs`. Pada distro Linux/WSL dengan Node
+Linux terpasang, gunakan `node smoke_test.mjs`.
+
 Buka `http://127.0.0.1:8000` di browser. Halaman akan menampilkan dashboard
 dengan penghitung; klik **Refresh Data** untuk menaikkan nilainya. Hentikan
 server static dengan Ctrl+C.
