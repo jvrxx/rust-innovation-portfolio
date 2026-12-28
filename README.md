@@ -1,23 +1,44 @@
-# 🦀 Rust Innovation Portfolio
+# Rust Innovation Portfolio
 
-Folder ini berisi kumpulan **jobdesk dan inovasi proyek** yang dirancang menggunakan bahasa pemrograman **Rust** sebagai fondasi utama. Setiap dokumen menggambarkan studi kasus, tantangan teknis, dan bagaimana Rust memberikan keunggulan dalam inovasi tersebut.
+Portofolio ini berisi empat demo kecil untuk mengeksplorasi Rust di area CLI,
+backend HTTP, WebAssembly, dan embedded. Setiap demo adalah aplikasi Cargo
+terpisah; repo ini belum berupa satu workspace dan tidak menyediakan sistem
+pembayaran, dashboard analitik, atau firmware produksi.
 
-## Daftar Jobdesk / Proyek
+## Isi repo
 
-| File | Judul Proyek | Fokus Inovasi |
-|------|--------------|---------------|
-| `jobdesk-wasm-dashboard.md` | Real-time Analytics Dashboard (WebAssembly) | Frontend berperforma tinggi di browser tanpa JavaScript bloat |
-| `jobdesk-microservice-backend.md` | High-Concurrency Payment Microservice | Backend yang aman untuk banyak pengguna sekaligus (fearless concurrency) |
-| `jobdesk-embedded-sensor.md` | IoT Environmental Sensor Firmware | Perangkat embedded hemat daya, aman, dan deterministik |
-| `jobdesk-cli-automation.md` | CLI Tool Enkripsi & Backup File | Aplikasi baris perintah cepat, cross-platform, dan memory-safe |
+| Demo | Lokasi | Status dan batasan |
+|---|---|---|
+| Enkripsi file CLI | `demos/cli-automation` | ChaCha20-Poly1305 dengan nonce acak; file dibaca seluruhnya ke memori. Demo, bukan format backup produksi. |
+| Payment API | `demos/microservice-backend` | Axum, API lokal dan penyimpanan in-memory; transaksi selalu simulasi, bukan pembayaran sungguhan. |
+| Dashboard WASM | `demos/wasm-dashboard` | Aplikasi Yew sederhana dengan tombol penghitung; belum ada WebSocket atau analitik real-time. |
+| Sensor embedded | `demos/embedded-sensor` | `no_std` dengan ADC dan LED placeholder; belum terhubung ke perangkat atau driver sensor. |
 
-## File Pendukung
+Dokumen `jobdesk-*.md` menggambarkan visi/jobdesk, bukan bukti hasil benchmark
+atau operasi produksi. Lihat [spesifikasi dan batasan](docs/PROJECT_SPECIFICATION.md)
+untuk detail teknis per demo.
 
-- `about-rust-language.md` — Penjelasan tentang bahasa Rust dan alasan menggunakannya dalam inovasi inovasi di atas.
+## Mulai cepat
 
-## Cara Menjalankan / Menjelajahi
+Pasang Rust stable melalui rustup, lalu dari direktori repo jalankan demo yang
+diinginkan:
 
-Semua file berformat Markdown. Buka dengan teks editor apapun (VS Code, Notepad++, Vim, dll.) atau langsung di browser.
+```sh
+cargo run --manifest-path demos/cli-automation/Cargo.toml -- --help
+cargo run --manifest-path demos/microservice-backend/Cargo.toml
+cargo test --manifest-path demos/wasm-dashboard/Cargo.toml
+```
 
----
-*Portofolio inovasi Rust — dirancang untuk menunjukkan keandalan, kecepatan, dan keamanan memori dalam pengembangan perangkat lunak masa depan.*
+Server API lokal tersedia di `http://127.0.0.1:3000`. Perintah build, target
+embedded/WASM, pengujian, dan ekstensi editor dijelaskan di
+[panduan pengembangan](docs/DEVELOPMENT.md).
+
+## Kontribusi dan fork
+
+Ikuti [panduan fork](docs/FORKING.md) untuk menyiapkan fork. Repo ini belum
+menyertakan lisensi; izin penggunaan ulang dan redistribusi harus diklarifikasi
+sebelum menerbitkan atau memakai ulang materi.
+
+## Bahasa
+
+Penjelasan Rust umum tersedia di [`about-rust-language.md`](about-rust-language.md).

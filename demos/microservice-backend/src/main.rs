@@ -19,7 +19,7 @@ struct AppState {
 #[derive(Serialize, Deserialize, Clone, Debug)]
 struct Transaction {
     id: usize,
-    amount: f64,
+    amount_minor_units: i64,
     currency: String,
     status: String,
 }
@@ -27,8 +27,17 @@ struct Transaction {
 // Request dari client: tidak perlu kirim id
 #[derive(Deserialize)]
 struct CreatePaymentRequest {
-    amount: f64,
+    amount_minor_units: i64,
     currency: String,
+}
+
+fn is_valid_payment(payload: &CreatePaymentRequest) -> bool {
+    payload.amount_minor_units > 0
+        && payload.currency.len() == 3
+        && payload
+            .currency
+            .bytes()
+            .all(|byte| byte.is_ascii_uppercase())
 }
 
 async fn health() -> &'static str {
@@ -80,26 +89,64 @@ async fn root() -> Html<&'static str> {
 
 <script>
 async function checkHealth() {
-  const r = await fetch('/health');
-  document.getElementById('health').innerHTML = '<span class="ok">' + await r.text() + '</span>';
+  const status = document.getElementById('health');
+  try {
+    const r = await fetch('/health');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    status.textContent = await r.text();
+    status.classList.add('ok');
+  } catch (error) {
+    status.textContent = 'Layanan tidak tersedia: ' + String(error);
+  }
 }
 async function createPayment() {
-  const r = await fetch('/payments', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ amount: 100.0, currency: 'USD' })
-  });
-  const j = await r.json();
-  document.getElementById('out').textContent = JSON.stringify(j, null, 2);
-  loadPayments();
+  const output = document.getElementById('out');
+  try {
+    const r = await fetch('/payments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount_minor_units: 10000, currency: 'USD' })
+    });
+    const result = await r.json();
+    if (!r.ok) throw new Error(JSON.stringify(result));
+    output.textContent = JSON.stringify(result, null, 2);
+    await loadPayments();
+  } catch (error) {
+    output.textContent = 'Gagal membuat transaksi: ' + String(error);
+  }
 }
 async function loadPayments() {
-  const r = await fetch('/payments');
-  const txs = await r.json();
-  if (!txs.length) { document.getElementById('tx').textContent = 'belum ada transaksi'; return; }
-  let html = '<table><tr><th>id</th><th>amount</th><th>currency</th><th>status</th></tr>';
-  for (const t of txs) html += `<tr><td>${t.id}</td><td>${t.amount}</td><td>${t.currency}</td><td>${t.status}</td></tr>`;
-  document.getElementById('tx').innerHTML = html + '</table>';
+  const container = document.getElementById('tx');
+  try {
+    const r = await fetch('/payments');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const txs = await r.json();
+    if (!Array.isArray(txs)) throw new Error('Respons API tidak valid');
+    container.replaceChildren();
+    if (!txs.length) {
+      container.textContent = 'belum ada transaksi';
+      return;
+    }
+
+    const headers = ['id', 'amount_minor_units', 'currency', 'status'];
+    const table = document.createElement('table');
+    const head = table.createTHead().insertRow();
+    for (const label of headers) {
+      const cell = document.createElement('th');
+      cell.textContent = label;
+      head.appendChild(cell);
+    }
+    const body = table.createTBody();
+    for (const transaction of txs) {
+      const row = body.insertRow();
+      for (const field of headers) {
+        row.insertCell().textContent = String(transaction[field] ?? '');
+      }
+    }
+    container.appendChild(table);
+  } catch (error) {
+    container.textContent = 'Gagal memuat transaksi: ' + String(error);
+  }
 }
 checkHealth();
 </script>
@@ -111,13 +158,20 @@ checkHealth();
 async fn create_payment(
     State(state): State<AppState>,
     Json(payload): Json<CreatePaymentRequest>,
-) -> Result<Json<Transaction>, StatusCode> {
+) -> Result<Json<Transaction>, (StatusCode, &'static str)> {
+    if !is_valid_payment(&payload) {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            "amount_minor_units harus positif dan currency harus 3 huruf ASCII kapital",
+        ));
+    }
+
     let mut txs = state.transactions.lock().await;
     let mut next_id = state.next_id.lock().await;
 
     let new_tx = Transaction {
         id: *next_id,
-        amount: payload.amount,
+        amount_minor_units: payload.amount_minor_units,
         currency: payload.currency,
         status: "completed".to_string(),
     };
@@ -133,19 +187,91 @@ async fn list_transactions(State(state): State<AppState>) -> Json<Vec<Transactio
     Json(txs.clone())
 }
 
-#[tokio::main]
-async fn main() {
-    let state = AppState::default();
-
-    let app = Router::new()
+fn app(state: AppState) -> Router {
+    Router::new()
         .route("/", get(root))
         .route("/health", get(health))
         .route("/payments", post(create_payment))
         .route("/payments", get(list_transactions))
         .layer(TraceLayer::new_for_http())
-        .with_state(state);
+        .with_state(state)
+}
 
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
+#[tokio::main]
+async fn main() {
+    let app = app(AppState::default());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")
+        .await
+        .unwrap();
     println!("🚀 Server running on http://localhost:3000");
     axum::serve(listener, app).await.unwrap();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{app, is_valid_payment, AppState, CreatePaymentRequest};
+    use axum::{
+        body::Body,
+        http::{Request, StatusCode},
+    };
+    use tower::ServiceExt;
+
+    async fn post_payment(body: &str) -> StatusCode {
+        let response = app(AppState::default())
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/payments")
+                    .header("content-type", "application/json")
+                    .body(Body::from(body.to_owned()))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        response.status()
+    }
+
+    #[test]
+    fn accepts_positive_minor_units_and_uppercase_currency() {
+        let payload = CreatePaymentRequest {
+            amount_minor_units: 10_000,
+            currency: "USD".to_string(),
+        };
+
+        assert!(is_valid_payment(&payload));
+    }
+
+    #[test]
+    fn rejects_nonpositive_amounts_and_invalid_currency_codes() {
+        for amount_minor_units in [0, -1] {
+            assert!(!is_valid_payment(&CreatePaymentRequest {
+                amount_minor_units,
+                currency: "USD".to_string(),
+            }));
+        }
+
+        for currency in ["usd", "US", "US1", "EURO"] {
+            assert!(!is_valid_payment(&CreatePaymentRequest {
+                amount_minor_units: 1,
+                currency: currency.to_string(),
+            }));
+        }
+    }
+
+    #[tokio::test]
+    async fn payment_endpoint_accepts_valid_requests_and_rejects_invalid_values() {
+        assert_eq!(
+            post_payment(r#"{"amount_minor_units":10000,"currency":"USD"}"#).await,
+            StatusCode::OK
+        );
+        assert_eq!(
+            post_payment(r#"{"amount_minor_units":-1,"currency":"USD"}"#).await,
+            StatusCode::BAD_REQUEST
+        );
+        assert_eq!(
+            post_payment(r#"{"amount_minor_units":10000,"currency":"usd"}"#).await,
+            StatusCode::BAD_REQUEST
+        );
+    }
 }
