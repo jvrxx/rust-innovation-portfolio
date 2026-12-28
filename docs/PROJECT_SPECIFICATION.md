@@ -87,11 +87,15 @@ curl http://127.0.0.1:3000/payments
   total dengan bilangan integer; nilai IDR ditampilkan dengan pemisah ribuan.
 - Preview dapat dicetak atau disimpan ke PDF memakai dialog print browser.
 - UI Rust/Yew berjalan sebagai WASM client-side. Tidak ada akun, API, database,
-  analytics, atau request jaringan yang mengirim isi invoice; data hanya ada
-  di memori halaman dan hilang saat halaman ditutup/reload.
+  analytics, atau request jaringan yang mengirim isi invoice. Satu draft
+  disimpan otomatis di `localStorage` browser, dipulihkan saat dibuka lagi, dan
+  dapat dihapus dari UI; ini bukan arsip/backup yang terjamin.
+- Draft lokal tetap berada di perangkat/browser tersebut dan dapat hilang jika
+  data situs dihapus. Hindari perangkat bersama atau hapus draft setelah
+  digunakan; fitur ini tidak menyinkronkan data ke perangkat lain.
 - Tarif pajak adalah input manual, bukan saran pajak. Produk ini bukan
   e-Faktur, bukan dokumen pajak resmi, tidak menentukan kepatuhan pajak, dan
-  belum memiliki penomoran invoice yang persisten, arsip, pembayaran, atau
+  belum memiliki arsip banyak invoice, penomoran otomatis, pembayaran, atau
   pengingat.
 - Validasi masalah/willingness-to-pay belum dilakukan. Lihat
   [hipotesis produk](PRODUCT_HYPOTHESIS.md); jangan menganggap prototipe ini

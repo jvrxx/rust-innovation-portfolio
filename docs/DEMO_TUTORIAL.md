@@ -142,10 +142,15 @@ Node Windows dari WSL, gunakan `node.exe smoke_test.mjs`. Buka
    Prototipe tidak menentukan pajak yang harus dibayar.
 4. Periksa preview dan tekan **Cetak / Simpan PDF**. Di dialog browser, pilih
    **Save to PDF** untuk menyimpan salinan.
+5. Reload halaman untuk memastikan draft dipulihkan. Gunakan **Hapus draft
+   tersimpan**, lalu **Ya, hapus draft** untuk mencoba penghapusan setelah
+   konfirmasi.
 
-Data tidak dikirim ke server, tetapi juga tidak disimpan di browser: salin/cetak
-PDF sebelum menutup atau me-reload halaman. Ini bukan e-Faktur, bukan dokumen
-pajak resmi, dan belum punya arsip/backup invoice.
+Draft tersimpan otomatis di browser dan dipulihkan setelah reload pada browser
+yang sama. Tekan **Hapus draft tersimpan** bila memakai perangkat bersama atau
+ingin menghapus data lokal; browser juga dapat menghapusnya saat data situs
+dibersihkan. Data tidak dikirim ke server, tetapi penyimpanan lokal bukan
+backup/arsip terjamin. Ini bukan e-Faktur atau dokumen pajak resmi.
 
 ## 5. Sensor embedded
 

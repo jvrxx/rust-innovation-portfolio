@@ -5,8 +5,8 @@
 **Nota Lokal** adalah prototipe pembuat invoice IDR satu halaman untuk
 freelancer dan penyedia jasa kecil. Pengguna mengisi pihak, item, jumlah, harga,
 dan catatan; nilai dihitung di browser lalu dicetak/disimpan ke PDF. Tidak perlu
-akun, data invoice tidak dikirim ke aplikasi/server, dan saat ini tidak ada
-arsip setelah tab ditutup.
+akun atau server; satu draft otomatis tersimpan di browser dan dapat dihapus.
+Belum ada arsip banyak invoice atau sinkronisasi.
 
 Ini adalah **hipotesis untuk diuji**, bukan klaim bahwa peluang pasar atau
 pendapatan sudah terbukti.
@@ -43,7 +43,8 @@ langsung cetak**.
 
 ## Model pendapatan yang layak diuji
 
-1. **Gratis:** buat satu invoice dan cetak PDF, tanpa registrasi.
+1. **Gratis:** buat satu invoice, draft lokal tersimpan otomatis, dan cetak PDF
+   tanpa registrasi.
 2. **Pembelian satu kali:** template/branding profesional, logo, dan layout
    tambahan. Ini lebih cocok diuji daripada langsung memungut langganan untuk
    tugas yang mungkin jarang dilakukan.
@@ -70,16 +71,18 @@ sebelum menentukan harga atau mengembangkan tier berbayar.
    Ukur klik CTA/waitlist dari audiens yang sesuai; jangan menghitung kunjungan
    GitHub sebagai bukti pembeli.
 4. Tawarkan pembelian template/mockup berbayar hanya setelah ada wawancara dan
-   pengguna memahami bahwa produk belum menyimpan arsip atau menjamin
-   kepatuhan pajak.
-5. Prioritaskan local storage/arsip hanya jika pengguna meminta pemulihan data
-   dan memahami konsekuensi penyimpanan di browser. Tambahkan sync server hanya
-   bila ada bukti kebutuhan dan rencana perlindungan data.
+   pengguna memahami bahwa produk belum mengarsipkan banyak invoice atau
+   menjamin kepatuhan pajak.
+5. Uji apakah autosave satu draft membantu atau justru membuat kekhawatiran
+   privasi di perangkat bersama. Arsip banyak invoice/sync server tetap
+   memerlukan bukti kebutuhan dan rencana perlindungan data.
 
 ## Risiko dan batasan MVP
 
-- Prototype belum menyimpan data, menangani invoice berulang, mengirim email,
-  menerima pembayaran, atau memeriksa nomor invoice duplikat.
+- Prototype hanya menyimpan satu draft di localStorage browser; data dapat
+  hilang saat data situs dibersihkan dan tidak tersedia di perangkat lain.
+  Prototype belum mengarsipkan invoice berulang, mengirim email, menerima
+  pembayaran, atau memeriksa nomor invoice duplikat.
 - Pajak hanya angka masukan pengguna; tidak ada saran/kalkulasi kewajiban pajak
   atau dukungan e-Faktur.
 - Print-to-PDF bergantung pada browser dan dapat memerlukan penyesuaian kertas

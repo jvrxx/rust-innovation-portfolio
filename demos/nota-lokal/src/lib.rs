@@ -1,12 +1,44 @@
+use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
-use web_sys::{Element, HtmlInputElement, InputEvent};
+use web_sys::{Element, HtmlInputElement, InputEvent, Storage};
 use yew::prelude::*;
 
-#[derive(Clone, PartialEq)]
+const STORAGE_KEY: &str = "nota-lokal:draft:v1";
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 struct LineItem {
     description: String,
     quantity: u64,
     unit_price_idr: u64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+struct InvoiceDraft {
+    business: String,
+    customer: String,
+    invoice_number: String,
+    invoice_date: String,
+    payment_note: String,
+    tax_percent: String,
+    items: Vec<LineItem>,
+}
+
+impl Default for InvoiceDraft {
+    fn default() -> Self {
+        Self {
+            business: "Nama usaha Anda".to_string(),
+            customer: String::new(),
+            invoice_number: "INV-001".to_string(),
+            invoice_date: String::new(),
+            payment_note: "Pembayaran sesuai kesepakatan.".to_string(),
+            tax_percent: "0".to_string(),
+            items: vec![LineItem {
+                description: "Jasa / produk".to_string(),
+                quantity: 1,
+                unit_price_idr: 100_000,
+            }],
+        }
+    }
 }
 
 #[derive(Debug, PartialEq)]
@@ -42,6 +74,44 @@ fn format_idr(amount: u64) -> String {
     format!("Rp {}", groups.join("."))
 }
 
+fn browser_storage() -> Result<Storage, String> {
+    let window = web_sys::window().ok_or_else(|| "Browser window tidak tersedia.".to_string())?;
+    window
+        .local_storage()
+        .map_err(|error| format!("Tidak dapat membuka penyimpanan browser: {error:?}"))?
+        .ok_or_else(|| "Penyimpanan lokal browser tidak tersedia.".to_string())
+}
+
+fn load_draft() -> Result<Option<InvoiceDraft>, String> {
+    let storage = browser_storage()?;
+    let Some(value) = storage
+        .get_item(STORAGE_KEY)
+        .map_err(|error| format!("Tidak dapat membaca draft tersimpan: {error:?}"))?
+    else {
+        return Ok(None);
+    };
+
+    serde_json::from_str(&value)
+        .map(Some)
+        .map_err(|error| format!("Draft tersimpan tidak dapat dibaca: {error}"))
+}
+
+fn save_draft(draft: &InvoiceDraft) -> Result<(), String> {
+    let storage = browser_storage()?;
+    let value = serde_json::to_string(draft)
+        .map_err(|error| format!("Tidak dapat menyiapkan draft untuk disimpan: {error}"))?;
+
+    storage
+        .set_item(STORAGE_KEY, &value)
+        .map_err(|error| format!("Gagal menyimpan draft di browser: {error:?}"))
+}
+
+fn remove_saved_draft() -> Result<(), String> {
+    browser_storage()?
+        .remove_item(STORAGE_KEY)
+        .map_err(|error| format!("Gagal menghapus draft tersimpan: {error:?}"))
+}
+
 fn input_field(
     label: &'static str,
     input_type: &'static str,
@@ -59,64 +129,85 @@ fn input_field(
 
 #[function_component(App)]
 fn app() -> Html {
-    let business = use_state(|| "Nama usaha Anda".to_string());
-    let customer = use_state(String::new);
-    let invoice_number = use_state(|| "INV-001".to_string());
-    let invoice_date = use_state(String::new);
-    let payment_note = use_state(|| "Pembayaran sesuai kesepakatan.".to_string());
-    let tax_percent = use_state(|| "0".to_string());
-    let items = use_state(|| {
-        vec![LineItem {
-            description: "Jasa / produk".to_string(),
-            quantity: 1,
-            unit_price_idr: 100_000,
-        }]
-    });
+    let stored = use_state(load_draft);
+    let initial_draft = match &*stored {
+        Ok(Some(draft)) => draft.clone(),
+        Ok(None) | Err(_) => InvoiceDraft::default(),
+    };
+    let initial_status = match &*stored {
+        Ok(Some(_)) => "Draft sebelumnya dipulihkan dari browser.".to_string(),
+        Ok(None) => "Draft tersimpan otomatis di browser ini.".to_string(),
+        Err(error) => error.clone(),
+    };
+    let business = use_state(|| initial_draft.business.clone());
+    let customer = use_state(|| initial_draft.customer.clone());
+    let invoice_number = use_state(|| initial_draft.invoice_number.clone());
+    let invoice_date = use_state(|| initial_draft.invoice_date.clone());
+    let payment_note = use_state(|| initial_draft.payment_note.clone());
+    let tax_percent = use_state(|| initial_draft.tax_percent.clone());
+    let items = use_state(|| initial_draft.items.clone());
+    let dirty = use_state(|| stored.is_ok());
+    let storage_status = use_state(|| initial_status.clone());
+    let confirm_clear = use_state(|| false);
+
     let on_business = {
         let business = business.clone();
+        let dirty = dirty.clone();
         Callback::from(move |event: InputEvent| {
             let input: HtmlInputElement = event.target_unchecked_into();
             business.set(input.value());
+            dirty.set(true);
         })
     };
     let on_customer = {
         let customer = customer.clone();
+        let dirty = dirty.clone();
         Callback::from(move |event: InputEvent| {
             let input: HtmlInputElement = event.target_unchecked_into();
             customer.set(input.value());
+            dirty.set(true);
         })
     };
     let on_invoice_number = {
         let invoice_number = invoice_number.clone();
+        let dirty = dirty.clone();
         Callback::from(move |event: InputEvent| {
             let input: HtmlInputElement = event.target_unchecked_into();
             invoice_number.set(input.value());
+            dirty.set(true);
         })
     };
     let on_invoice_date = {
         let invoice_date = invoice_date.clone();
+        let dirty = dirty.clone();
         Callback::from(move |event: InputEvent| {
             let input: HtmlInputElement = event.target_unchecked_into();
             invoice_date.set(input.value());
+            dirty.set(true);
         })
     };
     let on_payment_note = {
         let payment_note = payment_note.clone();
+        let dirty = dirty.clone();
         Callback::from(move |event: InputEvent| {
             let input: HtmlInputElement = event.target_unchecked_into();
             payment_note.set(input.value());
+            dirty.set(true);
         })
     };
     let on_tax_percent = {
         let tax_percent = tax_percent.clone();
+        let dirty = dirty.clone();
         Callback::from(move |event: InputEvent| {
             let input: HtmlInputElement = event.target_unchecked_into();
             let value = input.value().parse::<u64>().unwrap_or(0).min(100);
             tax_percent.set(value.to_string());
+            dirty.set(true);
         })
     };
     let on_add_item = {
         let items = items.clone();
+        let dirty = dirty.clone();
         Callback::from(move |_| {
             let mut next = (*items).clone();
             next.push(LineItem {
@@ -125,6 +216,51 @@ fn app() -> Html {
                 unit_price_idr: 0,
             });
             items.set(next);
+            dirty.set(true);
+        })
+    };
+    let on_clear_draft = {
+        let confirm_clear = confirm_clear.clone();
+        let storage_status = storage_status.clone();
+        Callback::from(move |_| {
+            confirm_clear.set(true);
+            storage_status.set("Konfirmasi sebelum menghapus draft lokal.".to_string());
+        })
+    };
+    let on_cancel_clear = {
+        let confirm_clear = confirm_clear.clone();
+        let storage_status = storage_status.clone();
+        Callback::from(move |_| {
+            confirm_clear.set(false);
+            storage_status.set("Draft lokal tetap tersimpan.".to_string());
+        })
+    };
+    let on_confirm_clear = {
+        let business = business.clone();
+        let customer = customer.clone();
+        let invoice_number = invoice_number.clone();
+        let invoice_date = invoice_date.clone();
+        let payment_note = payment_note.clone();
+        let tax_percent = tax_percent.clone();
+        let items = items.clone();
+        let dirty = dirty.clone();
+        let storage_status = storage_status.clone();
+        let confirm_clear = confirm_clear.clone();
+        Callback::from(move |_| match remove_saved_draft() {
+            Ok(()) => {
+                let defaults = InvoiceDraft::default();
+                business.set(defaults.business);
+                customer.set(defaults.customer);
+                invoice_number.set(defaults.invoice_number);
+                invoice_date.set(defaults.invoice_date);
+                payment_note.set(defaults.payment_note);
+                tax_percent.set(defaults.tax_percent);
+                items.set(defaults.items);
+                dirty.set(false);
+                confirm_clear.set(false);
+                storage_status.set("Draft tersimpan di browser telah dihapus.".to_string());
+            }
+            Err(error) => storage_status.set(error),
         })
     };
     let on_print = Callback::from(|_| {
@@ -132,6 +268,29 @@ fn app() -> Html {
             let _ = window.print();
         }
     });
+
+    let draft_to_save = InvoiceDraft {
+        business: (*business).clone(),
+        customer: (*customer).clone(),
+        invoice_number: (*invoice_number).clone(),
+        invoice_date: (*invoice_date).clone(),
+        payment_note: (*payment_note).clone(),
+        tax_percent: (*tax_percent).clone(),
+        items: (*items).clone(),
+    };
+    {
+        let dirty = dirty.clone();
+        let storage_status = storage_status.clone();
+        use_effect_with(draft_to_save, move |draft| {
+            if *dirty {
+                storage_status.set(match save_draft(draft) {
+                    Ok(()) => "Draft tersimpan otomatis di browser ini.".to_string(),
+                    Err(error) => error,
+                });
+            }
+            || ()
+        });
+    }
 
     let parsed_tax = tax_percent.parse::<u64>().unwrap_or(0).min(100);
     let totals = calculate_totals(&items, parsed_tax);
@@ -170,6 +329,7 @@ fn app() -> Html {
                             { for items.iter().enumerate().map(|(index, item)| {
                                 let on_description = {
                                     let items = items.clone();
+                                    let dirty = dirty.clone();
                                     Callback::from(move |event: InputEvent| {
                                         let input: HtmlInputElement = event.target_unchecked_into();
                                         let mut next = (*items).clone();
@@ -177,10 +337,12 @@ fn app() -> Html {
                                             item.description = input.value();
                                         }
                                         items.set(next);
+                                        dirty.set(true);
                                     })
                                 };
                                 let on_quantity = {
                                     let items = items.clone();
+                                    let dirty = dirty.clone();
                                     Callback::from(move |event: InputEvent| {
                                         let input: HtmlInputElement = event.target_unchecked_into();
                                         let value = input.value().parse::<u64>().unwrap_or(1).max(1);
@@ -189,10 +351,12 @@ fn app() -> Html {
                                             item.quantity = value;
                                         }
                                         items.set(next);
+                                        dirty.set(true);
                                     })
                                 };
                                 let on_unit_price = {
                                     let items = items.clone();
+                                    let dirty = dirty.clone();
                                     Callback::from(move |event: InputEvent| {
                                         let input: HtmlInputElement = event.target_unchecked_into();
                                         let value = input.value().parse::<u64>().unwrap_or(0);
@@ -201,16 +365,19 @@ fn app() -> Html {
                                             item.unit_price_idr = value;
                                         }
                                         items.set(next);
+                                        dirty.set(true);
                                     })
                                 };
                                 let on_remove = {
                                     let items = items.clone();
+                                    let dirty = dirty.clone();
                                     Callback::from(move |_| {
                                         let mut next = (*items).clone();
                                         if index < next.len() {
                                             next.remove(index);
                                         }
                                         items.set(next);
+                                        dirty.set(true);
                                     })
                                 };
                                 html! {
@@ -240,7 +407,19 @@ fn app() -> Html {
                         { input_field("Catatan pembayaran", "text", &payment_note, "Instruksi pembayaran", on_payment_note) }
 
                         <button class="primary-button" type="button" onclick={on_print}>{ "Cetak / Simpan PDF" }</button>
-                        <p class="privacy-note">{ "Data invoice hanya berada di halaman ini dan tidak dikirim ke server." }</p>
+                        <p class="privacy-note" role="status" aria-live="polite">{ (*storage_status).clone() }</p>
+                        <p class="privacy-note">{ "Draft disimpan di browser ini, tidak dikirim ke server. Hapus data tersimpan jika memakai perangkat bersama." }</p>
+                        if *confirm_clear {
+                            <div class="clear-confirm" role="group" aria-label="Konfirmasi hapus draft">
+                                <span>{ "Hapus draft lokal dan kembalikan form ke nilai awal?" }</span>
+                                <div class="clear-actions">
+                                    <button class="clear-cancel" type="button" onclick={on_cancel_clear}>{ "Batal" }</button>
+                                    <button class="clear-button" type="button" onclick={on_confirm_clear}>{ "Ya, hapus draft" }</button>
+                                </div>
+                            </div>
+                        } else {
+                            <button class="clear-button" type="button" onclick={on_clear_draft}>{ "Hapus draft tersimpan" }</button>
+                        }
                     </aside>
 
                     <section class="preview-wrap" aria-label="Preview invoice">
@@ -322,7 +501,7 @@ pub fn run_app() {
 
 #[cfg(test)]
 mod tests {
-    use super::{calculate_totals, format_idr, LineItem};
+    use super::{calculate_totals, format_idr, InvoiceDraft, LineItem};
 
     #[test]
     fn formats_indonesian_rupiah_with_group_separators() {
@@ -371,5 +550,14 @@ mod tests {
                 total: u64::MAX,
             }
         );
+    }
+
+    #[test]
+    fn invoice_draft_round_trips_as_json() {
+        let draft = InvoiceDraft::default();
+        let encoded = serde_json::to_string(&draft).unwrap();
+        let decoded: InvoiceDraft = serde_json::from_str(&encoded).unwrap();
+
+        assert_eq!(decoded, draft);
     }
 }
