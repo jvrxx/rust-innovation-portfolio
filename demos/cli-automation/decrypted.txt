@@ -1,1 +1,0 @@
-Ini adalah data rahasia yang akan dienkripsi dengan Rust.

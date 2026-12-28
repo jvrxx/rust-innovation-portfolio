@@ -1,1 +1,0 @@
-/home/juni/projects/rust-innovation-portfolio/demos/wasm-dashboard/target/wasm32-unknown-unknown/release/libwasm_dashboard.rlib: /home/juni/projects/rust-innovation-portfolio/demos/wasm-dashboard/src/lib.rs

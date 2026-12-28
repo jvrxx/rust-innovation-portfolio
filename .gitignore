@@ -1,0 +1,18 @@
+# Rust
+target/
+Cargo.lock
+
+# Demo output (hasil uji coba CLI)
+demos/cli-automation/plaintext.txt
+demos/cli-automation/secret.enc
+demos/cli-automation/decrypted.txt
+
+# macOS / editor
+.DS_Store
+*.swp
+*.swo
+~*
+
+# IDE
+.vscode/
+.idea/

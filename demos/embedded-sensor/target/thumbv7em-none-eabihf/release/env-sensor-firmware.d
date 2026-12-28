@@ -1,1 +1,0 @@
-/home/juni/projects/rust-innovation-portfolio/demos/embedded-sensor/target/thumbv7em-none-eabihf/release/env-sensor-firmware: /home/juni/projects/rust-innovation-portfolio/demos/embedded-sensor/src/main.rs
