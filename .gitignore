@@ -1,6 +1,7 @@
 # Rust
 target/
 Cargo.lock
+!demos/nota-lokal/Cargo.lock
 
 # Demo output (hasil uji coba CLI)
 demos/cli-automation/plaintext.txt
@@ -13,6 +14,7 @@ demos/wasm-dashboard/wasm_dashboard.js
 demos/wasm-dashboard/wasm_dashboard.d.ts
 demos/wasm-dashboard/wasm_dashboard_bg.wasm
 demos/wasm-dashboard/wasm_dashboard_bg.wasm.d.ts
+demos/nota-lokal/pkg/
 
 # macOS / editor
 .DS_Store

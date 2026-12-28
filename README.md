@@ -1,9 +1,9 @@
 # Rust Innovation Portfolio
 
-Portofolio ini berisi empat demo kecil untuk mengeksplorasi Rust di area CLI,
-backend HTTP, WebAssembly, dan embedded. Setiap demo adalah aplikasi Cargo
-terpisah; repo ini belum berupa satu workspace dan tidak menyediakan sistem
-pembayaran, dashboard analitik, atau firmware produksi.
+Portofolio ini berisi lima demo/prototipe untuk mengeksplorasi Rust di area
+CLI, backend HTTP, WebAssembly, invoice lokal, dan embedded. Setiap demo adalah
+aplikasi Cargo terpisah; repo ini belum berupa satu workspace dan tidak
+menyediakan sistem pembayaran atau firmware produksi.
 
 ## Isi repo
 
@@ -12,6 +12,7 @@ pembayaran, dashboard analitik, atau firmware produksi.
 | Enkripsi file CLI | `demos/cli-automation` | ChaCha20-Poly1305 dengan nonce acak; file dibaca seluruhnya ke memori. Demo, bukan format backup produksi. |
 | Payment API | `demos/microservice-backend` | Axum, API lokal dan penyimpanan in-memory; transaksi selalu simulasi, bukan pembayaran sungguhan. |
 | Dashboard WASM | `demos/wasm-dashboard` | Aplikasi Yew sederhana dengan tombol penghitung; belum ada WebSocket atau analitik real-time. |
+| Nota Lokal | `demos/nota-lokal` | Prototipe invoice IDR local-first; cetak/Simpan PDF dari browser, bukan e-Faktur atau sistem akuntansi. |
 | Sensor embedded | `demos/embedded-sensor` | `no_std` dengan ADC dan LED placeholder; belum terhubung ke perangkat atau driver sensor. |
 
 Dokumen `jobdesk-*.md` menggambarkan visi/jobdesk, bukan bukti hasil benchmark
@@ -20,6 +21,8 @@ untuk detail teknis per demo.
 
 Ikuti [tutorial demo langkah demi langkah](docs/DEMO_TUTORIAL.md) untuk
 menjalankan CLI, API, dashboard WASM, dan pemeriksaan firmware embedded.
+Tutorial Nota Lokal juga ada di sana; hipotesis produk dan cara menguji peluang
+usahanya dijelaskan di [dokumen peluang produk](docs/PRODUCT_HYPOTHESIS.md).
 
 ## Mulai cepat
 

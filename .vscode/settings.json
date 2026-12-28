@@ -8,6 +8,7 @@
     "demos/cli-automation/Cargo.toml",
     "demos/embedded-sensor/Cargo.toml",
     "demos/microservice-backend/Cargo.toml",
+    "demos/nota-lokal/Cargo.toml",
     "demos/wasm-dashboard/Cargo.toml"
   ]
 }

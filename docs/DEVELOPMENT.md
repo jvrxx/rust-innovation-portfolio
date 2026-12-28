@@ -4,7 +4,7 @@
 
 1. Pasang Rust stable menggunakan rustup, termasuk komponen `rustfmt` dan
    `clippy`.
-2. Buka root repo di VS Code. Workspace ini menautkan empat manifest Cargo
+2. Buka root repo di VS Code. Workspace ini menautkan lima manifest Cargo
    melalui `.vscode/settings.json`.
 3. Instal ekstensi rekomendasi VS Code. `rust-analyzer` memberikan navigasi,
    pemeriksaan dan format Rust; `Even Better TOML` memvalidasi manifest;
@@ -18,7 +18,8 @@
    ```
 
    Untuk demo WASM, pasang `wasm-pack` dan Node.js. Embedded memerlukan toolchain
-   linker dan board yang sesuai jika ingin dijalankan di perangkat.
+   linker dan board yang sesuai jika ingin dijalankan di perangkat. Pada WSL,
+   Node Windows dapat dipanggil sebagai `node.exe`.
 
 ## Build dan test
 
@@ -27,11 +28,13 @@ Jalankan dari root repo. Semua manifest dikelola terpisah:
 ```sh
 cargo fmt --manifest-path demos/cli-automation/Cargo.toml -- --check
 cargo fmt --manifest-path demos/microservice-backend/Cargo.toml -- --check
+cargo fmt --manifest-path demos/nota-lokal/Cargo.toml -- --check
 cargo fmt --manifest-path demos/wasm-dashboard/Cargo.toml -- --check
 cargo fmt --manifest-path demos/embedded-sensor/Cargo.toml -- --check
 
 cargo test --manifest-path demos/cli-automation/Cargo.toml
 cargo test --manifest-path demos/microservice-backend/Cargo.toml
+cargo test --manifest-path demos/nota-lokal/Cargo.toml
 cargo test --manifest-path demos/wasm-dashboard/Cargo.toml
 cargo check --manifest-path demos/embedded-sensor/Cargo.toml \
   --target thumbv7em-none-eabihf
@@ -49,6 +52,19 @@ python3 -m http.server 8000
 Buka `http://127.0.0.1:8000` di browser. Generated JS/WASM dikecualikan dari
 Git. `cargo test` untuk embedded sengaja tidak digunakan sebagai tes host;
 gunakan target Cortex-M di atas.
+
+Build prototipe invoice secara terpisah:
+
+```sh
+cd demos/nota-lokal
+wasm-pack build --target web --out-dir pkg --out-name nota_lokal
+node.exe smoke_test.mjs
+python3 -m http.server 8001
+```
+
+Buka `http://127.0.0.1:8001`. Jika Node terpasang di Linux/WSL, gunakan
+`node smoke_test.mjs`; jika memakai Node Windows dari WSL, gunakan
+`node.exe smoke_test.mjs`.
 
 ## Perubahan yang diharapkan
 

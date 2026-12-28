@@ -2,7 +2,7 @@
 
 ## Gambaran umum
 
-Repo berisi empat demonstrasi independen. Tiap direktori `demos/*` memiliki
+Repo berisi lima demo/prototipe independen. Tiap direktori `demos/*` memiliki
 `Cargo.toml` sendiri; tidak ada `Cargo.toml` di root. Build dan test harus
 dijalankan dengan manifest demo yang sesuai.
 
@@ -11,6 +11,7 @@ dijalankan dengan manifest demo yang sesuai.
 | Enkripsi CLI | Rust 2021, Clap, ChaCha20-Poly1305, `rand`, `zeroize` | Enkripsi/dekripsi satu file di memori |
 | Payment API | Rust 2021, Axum 0.7, Tokio, Serde, Tower HTTP | REST API demo di loopback dengan data proses |
 | Dashboard browser | Rust 2021, Yew 0.21, wasm-bindgen, web-sys | Render UI dan tombol penghitung; tidak mengambil data |
+| Nota Lokal | Rust 2021, Yew 0.21, wasm-bindgen, web-sys | Draft invoice satu halaman yang dihitung di browser dan dicetak ke PDF |
 | Sensor firmware | Rust 2021, `no_std`, Cortex-M runtime, `panic-halt` | Mock sensor/LED, belum firmware perangkat |
 
 Angka performa, uptime, stabilitas, dan hasil produksi di dokumen jobdesk adalah
@@ -77,7 +78,26 @@ curl http://127.0.0.1:3000/payments
 - `smoke_test.mjs` memeriksa inisialisasi glue/binary dengan Node.js setelah
   artefak WASM dibangun.
 
-## 4. Embedded sensor
+## 4. Nota Lokal
+
+- Prototipe pembuat invoice berbahasa Indonesia untuk freelancer/penyedia jasa:
+  nama usaha/pelanggan, nomor dan tanggal invoice, beberapa item, kuantitas,
+  harga satuan IDR, tarif opsional, serta catatan.
+- Menghitung subtotal, pajak berdasarkan angka yang dimasukkan pengguna, dan
+  total dengan bilangan integer; nilai IDR ditampilkan dengan pemisah ribuan.
+- Preview dapat dicetak atau disimpan ke PDF memakai dialog print browser.
+- UI Rust/Yew berjalan sebagai WASM client-side. Tidak ada akun, API, database,
+  analytics, atau request jaringan yang mengirim isi invoice; data hanya ada
+  di memori halaman dan hilang saat halaman ditutup/reload.
+- Tarif pajak adalah input manual, bukan saran pajak. Produk ini bukan
+  e-Faktur, bukan dokumen pajak resmi, tidak menentukan kepatuhan pajak, dan
+  belum memiliki penomoran invoice yang persisten, arsip, pembayaran, atau
+  pengingat.
+- Validasi masalah/willingness-to-pay belum dilakukan. Lihat
+  [hipotesis produk](PRODUCT_HYPOTHESIS.md); jangan menganggap prototipe ini
+  telah membuktikan permintaan pasar atau potensi pendapatan.
+
+## 5. Embedded sensor
 
 - Target contoh: `thumbv7em-none-eabihf` (ARM Cortex-M dengan FPU).
 - ADC selalu mengembalikan `0`; suhu, kelembapan, dan CO2 merupakan konstanta.

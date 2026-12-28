@@ -119,7 +119,35 @@ browser membutuhkan HTTP untuk mengunduh modul WASM. Dashboard ini belum
 menerima stream atau memvisualisasikan data analitik real-time. Output
 `wasm-pack` diabaikan Git dan bisa dibuat ulang.
 
-## 4. Sensor embedded
+## 4. Nota Lokal: buat invoice dan simpan PDF
+
+Prototipe ini menyusun draft invoice IDR di browser. Build dan jalankan server
+static dari repo:
+
+```sh
+cd demos/nota-lokal
+wasm-pack build --target web --out-dir pkg --out-name nota_lokal
+node.exe smoke_test.mjs
+python3 -m http.server 8001
+```
+
+Jika Node terpasang di Linux/WSL, gunakan `node smoke_test.mjs`; bila memakai
+Node Windows dari WSL, gunakan `node.exe smoke_test.mjs`. Buka
+`http://127.0.0.1:8001`, lalu:
+
+1. Isi nama usaha, pelanggan, nomor invoice, dan tanggal.
+2. Ubah deskripsi, jumlah, dan harga item. **Tambah item** menambah baris baru;
+   **Hapus** menghapus baris yang dipilih.
+3. Isi tarif pajak opsional hanya jika Anda sudah tahu angka yang sesuai.
+   Prototipe tidak menentukan pajak yang harus dibayar.
+4. Periksa preview dan tekan **Cetak / Simpan PDF**. Di dialog browser, pilih
+   **Save to PDF** untuk menyimpan salinan.
+
+Data tidak dikirim ke server, tetapi juga tidak disimpan di browser: salin/cetak
+PDF sebelum menutup atau me-reload halaman. Ini bukan e-Faktur, bukan dokumen
+pajak resmi, dan belum punya arsip/backup invoice.
+
+## 5. Sensor embedded
 
 Pasang target contoh dan periksa kompilasinya:
 
@@ -136,13 +164,14 @@ sensor atau dijalankan di board sungguhan. Menjalankannya di hardware perlu
 board/target, driver HAL, linker script, dan debugger yang cocok. Dua warning
 unused pada mock saat ini bukan bukti kegagalan hardware atau pengujian.
 
-## 5. Menjalankan tes demo
+## 6. Menjalankan tes demo
 
 Dari root repo, jalankan test yang tersedia:
 
 ```sh
 cargo test --manifest-path demos/cli-automation/Cargo.toml
 cargo test --manifest-path demos/microservice-backend/Cargo.toml
+cargo test --manifest-path demos/nota-lokal/Cargo.toml
 cargo test --manifest-path demos/wasm-dashboard/Cargo.toml
 ```
 
