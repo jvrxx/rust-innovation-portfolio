@@ -1,9 +1,20 @@
 #![no_std]
 #![no_main]
 
-use embedded_hal::adc::OneShot;
-use embedded_hal::digital::v2::OutputPin;
+use cortex_m_rt::entry;
 use panic_halt as _;
+
+/// Mock trait untuk pin output digital (LED indikator)
+trait OutputPin {
+    type Error;
+    fn set_high(&mut self) -> Result<(), Self::Error>;
+    fn set_low(&mut self) -> Result<(), Self::Error>;
+}
+
+/// Mock trait untuk ADC (pembacaan sensor analog)
+trait AdcChannel {
+    fn read(&mut self) -> u16;
+}
 
 struct SensorReading {
     temperature_c: f32,
@@ -12,16 +23,13 @@ struct SensorReading {
 }
 
 impl SensorReading {
-    fn read(adc: &mut impl AdcTrait, led: &mut impl OutputPin) -> Self {
-        // Simulasi pembacaan sensor I2C/SPI
-        let raw_temp: u16 = 25_000; // placeholder
-        let raw_hum: u16 = 60_000;
-        let raw_co2: u16 = 800;
+    fn read(adc: &mut impl AdcChannel, led: &mut impl OutputPin) -> Self {
+        // Simulasi pembacaan sensor I2C/SPI (nilai placeholder)
+        let _raw = adc.read(); // tidak digunakan dalam simulasi ini
 
-        // Konversi mentah ke satuan nyata
-        let temperature_c = raw_temp as f32 / 1000.0;
-        let humidity = raw_hum as f32 / 1000.0;
-        let co2_ppm = raw_co2;
+        let temperature_c = 25.0;
+        let humidity = 60.0;
+        let co2_ppm = 800;
 
         // Nyalakan LED indikator saat pembacaan berhasil
         let _ = led.set_high();
@@ -38,29 +46,6 @@ impl SensorReading {
     }
 }
 
-trait AdcTrait {
-    fn read(&mut self) -> u16;
-}
-
-#[entry]
-fn main() -> ! {
-    // Inisialisasi hardware (placeholder untuk mikrocontroller ARM Cortex-M)
-    let mut led = LedPlaceholder;
-    let mut adc = AdcPlaceholder;
-
-    loop {
-        let reading = SensorReading::read(&mut adc, &mut led);
-
-        if reading.is_safe() {
-            // Operasi normal
-        } else {
-            // Pergingatan: nilai sensor di ambang bahas
-        }
-
-        // Tunggu siklus berikutnya (delay non-blocking di embedded Rust biasanya via timer)
-    }
-}
-
 struct LedPlaceholder;
 impl OutputPin for LedPlaceholder {
     type Error = ();
@@ -69,6 +54,24 @@ impl OutputPin for LedPlaceholder {
 }
 
 struct AdcPlaceholder;
-impl AdcTrait for AdcPlaceholder {
+impl AdcChannel for AdcPlaceholder {
     fn read(&mut self) -> u16 { 0 }
+}
+
+#[entry]
+fn main() -> ! {
+    let mut led = LedPlaceholder;
+    let mut adc = AdcPlaceholder;
+
+    loop {
+        let reading = SensorReading::read(&mut adc, &mut led);
+
+        if reading.is_safe() {
+            // Operasi normal - nilai dalam ambang batas
+        } else {
+            // Pergingatan: nilai sensor di ambang bahas
+        }
+
+        // Tunggu siklus berikutnya (di hardware riil: timer delay / sleep / WFI)
+    }
 }

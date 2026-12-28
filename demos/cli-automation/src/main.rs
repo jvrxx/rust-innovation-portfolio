@@ -1,6 +1,8 @@
 use chacha20poly1305::{ChaCha20Poly1305, KeyInit, Nonce};
+use chacha20poly1305::aead::Aead;
 use clap::Parser;
 use rand::rngs::OsRng;
+use rand::Rng;
 use std::fs;
 use std::path::PathBuf;
 use zeroize::Zeroizing;
@@ -54,8 +56,7 @@ fn main() {
 
 fn encrypt(data: &[u8], key_str: &str) -> Vec<u8> {
     let key = Zeroizing::new(key_str.as_bytes().to_vec());
-    let cipher = ChaCha20Poly1305::key_from_slice(&key[..32])
-        .map(|k| ChaCha20Poly1305::new(&k))
+    let cipher = ChaCha20Poly1305::new_from_slice(&key[..32])
         .expect("Kunci harus 32 byte");
 
     let nonce: [u8; 12] = OsRng.gen();
@@ -71,16 +72,17 @@ fn encrypt(data: &[u8], key_str: &str) -> Vec<u8> {
 
 fn decrypt(data: &[u8], key_str: &str) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
     if data.len() < 12 {
-        return "Data terlalu pendek untuk menyimpan nonce".into();
+        return Err("Data terlalu pendek untuk menyimpan nonce".into());
     }
 
     let (nonce_bytes, ciphertext) = data.split_at(12);
     let nonce = Nonce::from_slice(nonce_bytes);
 
     let key = Zeroizing::new(key_str.as_bytes().to_vec());
-    let cipher = ChaCha20Poly1305::key_from_slice(&key[..32])
-        .map(|k| ChaCha20Poly1305::new(&k))?;
+    let cipher = ChaCha20Poly1305::new_from_slice(&key[..32])
+        .map_err(|e| format!("invalid key length: {e}"))?;
 
-    let plaintext = cipher.decrypt(nonce, ciphertext)?;
+    let plaintext = cipher.decrypt(nonce, ciphertext)
+        .map_err(|e| format!("decrypt failed: {e}"))?;
     Ok(plaintext)
 }

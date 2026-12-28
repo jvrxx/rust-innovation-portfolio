@@ -3,6 +3,7 @@ use axum::{
     Router,
     Json,
     extract::State,
+    http::StatusCode,
 };
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
@@ -12,6 +13,7 @@ use tower_http::trace::TraceLayer;
 #[derive(Clone, Default)]
 struct AppState {
     transactions: Arc<Mutex<Vec<Transaction>>>,
+    next_id: Arc<Mutex<usize>>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -22,28 +24,40 @@ struct Transaction {
     status: String,
 }
 
+// Request dari client: tidak perlu kirim id
+#[derive(Deserialize)]
+struct CreatePaymentRequest {
+    amount: f64,
+    currency: String,
+}
+
 async fn health() -> &'static str {
     "OK - Payment Microservice running"
 }
 
 async fn create_payment(
     State(state): State<AppState>,
-    Json(payload): Json<Transaction>,
-) -> Json<Transaction> {
-    let mut tx = state.transactions.lock().await;
+    Json(payload): Json<CreatePaymentRequest>,
+) -> Result<Json<Transaction>, StatusCode> {
+    let mut txs = state.transactions.lock().await;
+    let mut next_id = state.next_id.lock().await;
+
     let new_tx = Transaction {
-        id: tx.len() + 1,
+        id: *next_id,
         amount: payload.amount,
         currency: payload.currency,
         status: "completed".to_string(),
     };
-    tx.push(new_tx.clone());
-    Json(new_tx)
+
+    *next_id += 1;
+    txs.push(new_tx.clone());
+
+    Ok(Json(new_tx))
 }
 
 async fn list_transactions(State(state): State<AppState>) -> Json<Vec<Transaction>> {
-    let tx = state.transactions.lock().await;
-    Json(tx.clone())
+    let txs = state.transactions.lock().await;
+    Json(txs.clone())
 }
 
 #[tokio::main]

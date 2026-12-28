@@ -1,4 +1,5 @@
 use yew::prelude::*;
+use wasm_bindgen::prelude::*;
 
 #[function_component(App)]
 fn app() -> Html {
@@ -11,13 +12,14 @@ fn app() -> Html {
 
     html! {
         <div class="dashboard">
-            <h1>{ "📊 Real-time Analytics Dashboard" }</h1>
+            <h1>{ "📊 Real-time Analytics Dashboard (Rust + WASM)" }</h1>
             <p>{ "Data points processed: " }{ *count }</p>
             <button {onclick}>{ "Refresh Data" }</button>
         </div>
     }
 }
 
-fn main() {
-    yew::start_app::<App>();
+#[wasm_bindgen(start)]
+pub fn run_app() {
+    yew::Renderer::<App>::new().render();
 }
