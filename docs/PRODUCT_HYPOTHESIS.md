@@ -96,6 +96,17 @@ sebelum menentukan harga atau mengembangkan tier berbayar.
   hambatan, dan bukti tindakan berbayar yang nyata. Jangan catat nama, email,
   detail klien, atau isi invoice.
 
+## Undangan pilot (kirim manual)
+
+> Halo, aku sedang menguji prototipe sederhana untuk membuat invoice freelancer.
+> Aku mencari beberapa orang yang pernah membuat invoice baru-baru ini untuk
+> mencoba demo sekitar 15 menit. Tidak perlu membawa invoice asli atau data
+> klien; tidak ada biaya dan aku ingin belajar dari alur yang sekarang kamu
+> pakai, bukan menjual layanan. Bersedia ikut?
+
+Kirim hanya ke orang/komunitas yang memang relevan dan sesuai aturan kanalnya.
+Jangan menjanjikan insentif, kepatuhan pajak, atau penghasilan yang belum ada.
+
 ## Risiko dan batasan MVP
 
 - Prototype hanya menyimpan satu draft di localStorage browser; data dapat
