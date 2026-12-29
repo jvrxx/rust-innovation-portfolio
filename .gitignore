@@ -3,17 +3,7 @@ target/
 Cargo.lock
 !demos/nota-lokal/Cargo.lock
 
-# Demo output (hasil uji coba CLI)
-demos/cli-automation/plaintext.txt
-demos/cli-automation/secret.enc
-demos/cli-automation/decrypted.txt
-
-# Generated WebAssembly bindings and deployment output
-demos/wasm-dashboard/dist/
-demos/wasm-dashboard/wasm_dashboard.js
-demos/wasm-dashboard/wasm_dashboard.d.ts
-demos/wasm-dashboard/wasm_dashboard_bg.wasm
-demos/wasm-dashboard/wasm_dashboard_bg.wasm.d.ts
+# Generated WebAssembly package
 demos/nota-lokal/pkg/
 
 # macOS / editor

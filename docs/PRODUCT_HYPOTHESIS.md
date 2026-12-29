@@ -21,10 +21,6 @@ pendapatan sudah terbukti.
   untuk komputasi tertentu, bukan pengganti semua frontend. Yew mendukung
   client-side rendering pada target `wasm32-unknown-unknown`; ini membuat demo
   browser berbasis Rust layak secara teknis.
-- MCP juga berkembang sebagai jalur integrasi aplikasi dengan assistant:
-  halaman repositori SDK Rust resmi menunjukkan aktivitas komunitas yang berarti
-  (sekitar 4,3 ribu stars saat diperiksa). Stars adalah sinyal perhatian
-  developer, **bukan** ukuran permintaan pembayar.
 
 ## Masalah dan persaingan
 
@@ -52,9 +48,6 @@ langsung cetak**.
    daftar pelanggan/item, arsip invoice, pencarian, dan pengingat pembayaran.
    Fitur cloud memerlukan kebijakan privasi, keamanan, backup, serta biaya
    operasional yang belum dibangun.
-4. **Eksperimen masa depan:** MCP dapat membantu membuat *draft* dari instruksi
-   assistant, tetapi preview dan konfirmasi pengguna tetap perlu sebelum
-   mencetak/mengirim invoice. Belum menjadi bagian MVP.
 
 Belum ada harga yang ditetapkan. Uji willingness-to-pay dengan calon pengguna
 sebelum menentukan harga atau mengembangkan tier berbayar.
@@ -128,8 +121,6 @@ Jangan menjanjikan insentif, kepatuhan pajak, atau penghasilan yang belum ada.
   sebagian isinya materi pengenalan/pemasaran, bukan benchmark independen.
 - [Yew API documentation](https://docs.rs/yew/latest/yew/) - dukungan CSR dan
   target WASM.
-- [Official MCP Rust SDK](https://github.com/modelcontextprotocol/rust-sdk) -
-  repositori SDK; jumlah stars/forks berubah dan bukan bukti kemauan membayar.
 - [Paper.id](https://www.paper.id/) dan [Mekari Jurnal](https://www.jurnal.id/id/)
   - halaman produk kompetitor; klaim pelanggan berasal dari masing-masing
   penyedia.
